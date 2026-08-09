@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Ô Mật Thư - Bảng Tuần Hoàn Hóa Học</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+        }
+        /* Custom animations for flying letters */
+        @keyframes flyToHeader {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(var(--dx), var(--dy)) scale(1.3);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translate(var(--final-dx), var(--final-dy)) scale(1);
+                opacity: 1;
+            }
+        }
+        .flying-letter {
+            position: fixed;
+            z-index: 9999;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #ffffff;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.5);
+            pointer-events: none;
+            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .pop-in {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col items-center justify-start min-h-screen p-4 sm:p-6 lg:p-8">
+
+    <header class="w-full max-w-5xl mx-auto text-center mb-6">
+        <span class="inline-block py-1 px-3 rounded-full bg-blue-100 text-blue-700 text-xs sm:text-sm font-semibold tracking-wide uppercase mb-2">Trò Chơi Học Tập Hóa Học</span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Khám Phá Ô Mật Thư Bảng Tuần Hoàn</h1>
+        <p class="text-sm sm:text-base text-slate-600 mt-2 max-w-2xl mx-auto">Nối các nửa mệnh đề ở Cột A với các nửa mệnh đề tương ứng ở Cột B để giải mã ô mật thư bí ẩn phía trên!</p>
+    </header>
+
+    <main class="w-full max-w-5xl mx-auto flex flex-col gap-6">
+        <!-- Secret Message Bar -->
+        <section aria-label="Mật thư" class="bg-white rounded-2xl shadow-xl p-4 sm:p-6 border border-slate-100 transition-all duration-300">
+            <h2 class="text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-wider text-center mb-4">Hàng Ô Mật Thư</h2>
+            <div class="grid grid-cols-6 gap-2 sm:gap-4 max-w-2xl mx-auto" id="secret-boxes">
+                <div class="secret-box aspect-square rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center font-bold text-slate-400 text-lg sm:text-2xl transition-all shadow-inner" data-index="1">
+                    <span class="text-xs text-slate-300 font-medium mb-0.5">1</span>
+                    <span class="slot-val">1</span>
+                </div>
+                <div class="secret-box aspect-square rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center font-bold text-slate-400 text-lg sm:text-2xl transition-all shadow-inner" data-index="2">
+                    <span class="text-xs text-slate-300 font-medium mb-0.5">2</span>
+                    <span class="slot-val">2</span>
+                </div>
+                <div class="secret-box aspect-square rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center font-bold text-slate-400 text-lg sm:text-2xl transition-all shadow-inner" data-index="3">
+                    <span class="text-xs text-slate-300 font-medium mb-0.5">3</span>
+                    <span class="slot-val">3</span>
+                </div>
+                <div class="secret-box aspect-square rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center font-bold text-slate-400 text-lg sm:text-2xl transition-all shadow-inner" data-index="4">
+                    <span class="text-xs text-slate-300 font-medium mb-0.5">4</span>
+                    <span class="slot-val">4</span>
+                </div>
+                <div class="secret-box aspect-square rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center font-bold text-slate-400 text-lg sm:text-2xl transition-all shadow-inner" data-index="5">
+                    <span class="text-xs text-slate-300 font-medium mb-0.5">5</span>
+                    <span class="slot-val">5</span>
+                </div>
+                <div class="secret-box aspect-square rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center font-bold text-slate-400 text-lg sm:text-2xl transition-all shadow-inner" data-index="6">
+                    <span class="text-xs text-slate-300 font-medium mb-0.5">6</span>
+                    <span class="slot-val">6</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matching Game Container with SVG Overlay -->
+        <div class="relative bg-white rounded-2xl shadow-xl p-4 sm:p-8 border border-slate-100">
+            <svg id="connection-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-12 relative z-20">
+                
+                <!-- Column A -->
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span>
+                            Cột A (Nửa đầu mệnh đề)
+                        </h3>
+                        <span class="text-xs bg-slate-100 text-slate-500 font-semibold px-2.5 py-1 rounded-md">6 câu</span>
+                    </div>
+                    <div id="column-a" class="flex flex-col gap-3">
+                        <!-- Items populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Column B -->
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span>
+                            Cột B (Nửa sau mệnh đề)
+                        </h3>
+                        <span class="text-xs bg-slate-100 text-slate-500 font-semibold px-2.5 py-1 rounded-md">6 câu</span>
+                    </div>
+                    <div id="column-b" class="flex flex-col gap-3">
+                        <!-- Items populated via JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Controls and Feedback Section -->
+            <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-20">
+                <div id="feedback-message" class="text-sm font-medium text-slate-500 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200/60 w-full sm:w-auto text-center sm:text-left transition-all">
+                    Hãy chọn một câu ở Cột A, sau đó chọn câu ở Cột B để nối.
+                </div>
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                    <button id="reset-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-sm active:scale-95 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Làm lại
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dataA = [
+            { id: 1, text: "Các nguyên tố hóa học trong bảng tuần hoàn được sắp xếp..." },
+            { id: 2, text: "Bảng tuần hoàn hiện nay có các cột dọc gọi là nhóm, gồm các nguyên tố..." },
+            { id: 3, text: "Các hàng ngang trong bảng tuần hoàn được gọi là chu kỳ, gồm..." },
+            { id: 4, text: "Số thứ tự của chu kỳ trong bảng tuần hoàn bằng..." },
+            { id: 5, text: "Số thứ tự của ô nguyên tố cho biết..." },
+            { id: 6, text: "Bảng tuần hoàn các nguyên tố hóa học được cấu tạo gồm..." }
+        ];
+
+        // Column B ordered sequentially a, b, c, d, e, f with prefix label removed from the text
+        const dataB = [
+            { key: 'a', text: "các nguyên tố có cùng số lớp electron trong nguyên tử. (P)", matchId: 3 },
+            { key: 'b', text: "theo chiều tăng dần điện tích hạt nhân nguyên tử. (S)", matchId: 1 },
+            { key: 'c', text: "có tính chất hóa học tương tự nhau. (A)", matchId: 2 },
+            { key: 'd', text: "số thứ tự của ô nguyên tố, đồng thời bằng số hiệu nguyên tử và số electron trong nguyên tử. (E)", matchId: 5 },
+            { key: 'e', text: "số lớp electron của nguyên tử các nguyên tố trong chu kỳ đó. (X)", matchId: 4 },
+            { key: 'f', text: "các ô nguyên tố, các chu kỳ và các nhóm. (P)", matchId: 6 }
+        ];
+
+        let selectedA = null;
+        let connections = []; // Stores {aId, bKey, letter}
+        let isCompleted = false;
+
+        // DOM Elements
+        const colAContainer = document.getElementById('column-a');
+        const colBContainer = document.getElementById('column-b');
+        const svgCanvas = document.getElementById('connection-canvas');
+        const resetBtn = document.getElementById('reset-btn');
+        const feedbackMsg = document.getElementById('feedback-message');
+
+        function initGame() {
+            colAContainer.innerHTML = '';
+            colBContainer.innerHTML = '';
+            svgCanvas.innerHTML = '';
+            selectedA = null;
+            connections = [];
+            isCompleted = false;
+
+            feedbackMsg.innerHTML = "Hãy chọn một câu ở Cột A, sau đó chọn câu ở Cột B để nối.";
+            feedbackMsg.className = "text-sm font-medium text-slate-500 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200/60 w-full sm:w-auto text-center sm:text-left transition-all";
+
+            // Reset Secret Boxes
+            document.querySelectorAll('.secret-box').forEach(box => {
+                const idx = box.getAttribute('data-index');
+                const slotVal = box.querySelector('.slot-val');
+                slotVal.textContent = idx;
+                box.className = "secret-box aspect-square rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center font-bold text-slate-400 text-lg sm:text-2xl transition-all shadow-inner";
+            });
+
+            // Render Column A
+            dataA.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "item-a p-4 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-white hover:border-blue-400 hover:shadow-md cursor-pointer transition-all flex items-start gap-3 select-none";
+                div.setAttribute('data-id', item.id);
+                div.innerHTML = `
+                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center mt-0.5">${item.id}</span>
+                    <span class="text-xs sm:text-sm text-slate-700 font-medium leading-snug">${item.text}</span>
+                `;
+                div.addEventListener('click', () => handleSelectA(item.id, div));
+                colAContainer.appendChild(div);
+            });
+
+            // Render Column B in sorted order a, b, c, d, e, f
+            dataB.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "item-b p-4 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-white hover:border-indigo-400 hover:shadow-md cursor-pointer transition-all flex items-start gap-3 select-none";
+                div.setAttribute('data-key', item.key);
+                div.setAttribute('data-match', item.matchId);
+                div.innerHTML = `
+                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center mt-0.5 uppercase">${item.key}</span>
+                    <span class="text-xs sm:text-sm text-slate-700 font-medium leading-snug">${item.text}</span>
+                `;
+                div.addEventListener('click', () => handleSelectB(item.key, item.matchId, div));
+                colBContainer.appendChild(div);
+            });
+
+            updateSvgSize();
+        }
+
+        function handleSelectA(id, element) {
+            if (isCompleted) return;
+            if (connections.some(c => c.aId === id)) return;
+
+            document.querySelectorAll('.item-a').forEach(el => {
+                el.classList.remove('border-blue-600', 'bg-blue-50/50', 'ring-2', 'ring-blue-400/30');
+            });
+
+            selectedA = { id, element };
+            element.classList.add('border-blue-600', 'bg-blue-50/50', 'ring-2', 'ring-blue-400/30');
+            feedbackMsg.innerHTML = `Đã chọn câu ${id} ở Cột A. Bây giờ hãy chọn câu tương ứng ở Cột B.`;
+        }
+
+        function handleSelectB(key, matchId, element) {
+            if (isCompleted) return;
+            if (!selectedA) {
+                feedbackMsg.innerHTML = "Vui lòng chọn một câu ở Cột A trước!";
+                feedbackMsg.className = "text-sm font-medium text-amber-700 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 w-full sm:w-auto text-center sm:text-left transition-all";
+                return;
+            }
+
+            if (connections.some(c => c.bKey === key)) return;
+
+            const aId = selectedA.id;
+            const aElement = selectedA.element;
+
+            const textMatch = element.textContent.match(/\(([PSAEFX])\)/);
+            const letter = textMatch ? textMatch[1] : 'X';
+
+            connections.push({ aId, bKey: key, letter, matchId });
+
+            aElement.classList.remove('border-blue-600', 'bg-blue-50/50', 'ring-2', 'ring-blue-400/30');
+            aElement.classList.add('opacity-75', 'bg-slate-100', 'cursor-not-allowed', 'border-slate-300');
+            aElement.style.pointerEvents = 'none';
+
+            element.classList.add('opacity-75', 'bg-slate-100', 'cursor-not-allowed', 'border-slate-300');
+            element.style.pointerEvents = 'none';
+
+            triggerFlyingLetter(element, aId, letter);
+
+            selectedA = null;
+
+            drawLines();
+
+            if (connections.length === 6) {
+                checkAllAnswers();
+            } else {
+                feedbackMsg.innerHTML = `Đã nối thành công ${connections.length}/6 cặp. Tiếp tục nào!`;
+                feedbackMsg.className = "text-sm font-medium text-blue-700 px-4 py-2 rounded-xl bg-blue-50 border border-blue-200 w-full sm:w-auto text-center sm:text-left transition-all";
+            }
+        }
+
+        function triggerFlyingLetter(bElement, targetSlotIndex, letter) {
+            const bRect = bElement.getBoundingClientRect();
+            const targetBox = document.querySelector(`.secret-box[data-index="${targetSlotIndex}"]`);
+            const targetRect = targetBox.getBoundingClientRect();
+
+            const flyer = document.createElement('div');
+            flyer.className = 'flying-letter';
+            flyer.textContent = letter;
+            flyer.style.left = `${bRect.left + bRect.width / 2 - 22}px`;
+            flyer.style.top = `${bRect.top + bRect.height / 2 - 22}px`;
+            document.body.appendChild(flyer);
+
+            const dx = (targetRect.left + targetRect.width / 2) - (bRect.left + bRect.width / 2);
+            const dy = (targetRect.top + targetRect.height / 2) - (bRect.top + bRect.height / 2);
+
+            flyer.getBoundingClientRect();
+
+            flyer.style.transition = 'transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.8s ease';
+            flyer.style.transform = `translate(${dx}px, ${dy}px) scale(1.1)`;
+
+            setTimeout(() => {
+                flyer.remove();
+                const slotVal = targetBox.querySelector('.slot-val');
+                slotVal.textContent = letter;
+                targetBox.classList.remove('bg-slate-50', 'border-slate-200', 'text-slate-400');
+                targetBox.classList.add('bg-blue-600', 'border-blue-600', 'text-white', 'shadow-md', 'pop-in');
+            }, 800);
+        }
+
+        function updateSvgSize() {
+            const container = svgCanvas.parentElement;
+            svgCanvas.setAttribute('width', container.clientWidth);
+            svgCanvas.setAttribute('height', container.clientHeight);
+            drawLines();
+        }
+
+        function drawLines() {
+            svgCanvas.innerHTML = '';
+            const containerRect = svgCanvas.getBoundingClientRect();
+
+            connections.forEach(conn => {
+                const elA = document.querySelector(`.item-a[data-id="${conn.aId}"]`);
+                const elB = document.querySelector(`.item-b[data-key="${conn.bKey}"]`);
+
+                if (elA && elB) {
+                    const rectA = elA.getBoundingClientRect();
+                    const rectB = elB.getBoundingClientRect();
+
+                    const x1 = rectA.right - containerRect.left;
+                    const y1 = rectA.top + rectA.height / 2 - containerRect.top;
+                    const x2 = rectB.left - containerRect.left;
+                    const y2 = rectB.top + rectB.height / 2 - containerRect.top;
+
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    const cx1 = x1 + (x2 - x1) / 2;
+                    const cy1 = y1;
+                    const cx2 = x1 + (x2 - x1) / 2;
+                    const cy2 = y2;
+
+                    const d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+                    path.setAttribute('d', d);
+                    path.setAttribute('stroke', '#3b82f6');
+                    path.setAttribute('stroke-width', '3');
+                    path.setAttribute('stroke-linecap', 'round');
+                    path.setAttribute('fill', 'none');
+                    path.setAttribute('class', 'transition-all duration-300 shadow-sm');
+
+                    svgCanvas.appendChild(path);
+                }
+            });
+        }
+
+        function checkAllAnswers() {
+            isCompleted = true;
+            let allCorrect = true;
+            connections.forEach(conn => {
+                const bItem = dataB.find(b => b.key === conn.bKey);
+                if (!bItem || bItem.matchId !== conn.aId) {
+                    allCorrect = false;
+                }
+            });
+
+            setTimeout(() => {
+                if (allCorrect) {
+                    feedbackMsg.innerHTML = "🎉 Chính xác! Bạn đã giải mã thành công ô mật thư!";
+                    feedbackMsg.className = "text-sm font-semibold text-emerald-700 px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 w-full sm:w-auto text-center sm:text-left transition-all animate-bounce";
+                } else {
+                    feedbackMsg.innerHTML = "❌ Có đáp án chưa đúng. Hãy bấm 'Làm lại' để thử sức lại nhé!";
+                    feedbackMsg.className = "text-sm font-semibold text-rose-700 px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 w-full sm:w-auto text-center sm:text-left transition-all";
+                }
+            }, 900);
+        }
+
+        resetBtn.addEventListener('click', initGame);
+        window.addEventListener('resize', updateSvgSize);
+
+        window.onload = function() {
+            initGame();
+        };
+    </script>
+</body>
+</html>
